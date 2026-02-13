@@ -14,8 +14,8 @@ def receiver(sock: socket.socket):
         data = json.loads(recv_bytes)
         if data["op"] == "add":
             setcrdt.add(data["value"])
-        # elif data["op"] == "sub":
-        #     setcrdt.sub(data["value"])
+        elif data["op"] == "sub":
+            setcrdt.sub(data["value"])
         print(f"受信後の値: {setcrdt.value()}")
         
 
@@ -35,13 +35,15 @@ def client(sock: socket.socket, another_ports: List[int]):
                     setcrdt.sub(value)
                     data = {"op":"sub", "value": value} 
                 print("add" + str(add_value))   
-                      
+
                 for p in another_ports:
                     sock.sendto(json.dumps(data).encode(),  ("127.0.0.1", p))
         except TypeError:
             print("数字以外が入力されました")
 
-        print(f"現在の値: {setcrdt.value()}")
+        count = [k for k, v in setcrdt.setcrdt_number.items() if v > 0]
+
+        print(f"現在の値: {count}")
 
  
 

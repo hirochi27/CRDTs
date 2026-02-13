@@ -70,19 +70,35 @@ class AddOnlySet:
         return result
 
 class AddOnlyOpSet:
-    setcrdt: int
+    setcrdt= {}
+    # setcrdt_sub = {}
+    setcrdt_number = {}
     lock: threading.Lock
+    
 
     def __init__(self):
         self.setcrdt = set()
+        self.setcrdt_number = {}
         self.lock = threading.Lock()
 
 
     def add(self, value: int):
         self.lock.acquire()
-        self.setcrdt.add(value)
+        if value in self.setcrdt_number:
+            self.setcrdt_number[value] += 1
+        else:
+            self.setcrdt_number[value] = 1
+        # self.setcrdt.add(value)
         self.lock.release()
    
-   
+    def sub(self, value: int):
+        self.lock.acquire()
+        if value in self.setcrdt_number:
+            self.setcrdt_number[value] -= 1
+        else:
+            self.setcrdt_number[-value] = 0
+        # self.setcrdt.remove(-value)
+        self.lock.release()
+
     def value(self) -> int:
         return self.setcrdt
